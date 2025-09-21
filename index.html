@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Butha Buthe Shopping Center</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .shop-card {
+            background: linear-gradient(145deg, #f0f0f0, #ffffff);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .shop-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .shop-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(145deg, #95a5a6, #7f8c8d);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .product-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .product-card h4 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .product-price {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 10px 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .cart-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .total-section {
+            background: #667eea;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .payment-card {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-card:hover, .payment-card.selected {
+            border-color: #667eea;
+            background: #e8f0fe;
+        }
+
+        .back-btn {
+            background: #95a5a6;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            font-size: 16px;
+        }
+
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .category-btn {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .category-btn:hover, .category-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .quantity-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-input {
+            width: 60px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏪 Butha Buthe Shopping Center</h1>
+            <p>Your One-Stop Shopping Destination</p>
+        </div>
+
+        <!-- User Information Section -->
+        <div id="userInfo" class="section active">
+            <h2>Welcome! Please Enter Your Information</h2>
+            <div class="form-group">
+                <label for="userName">Full Name:</label>
+                <input type="text" id="userName" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label for="userPhone">Phone Number:</label>
+                <input type="tel" id="userPhone" placeholder="Enter your phone number" required>
+            </div>
+            <div class="form-group">
+                <label for="userLocation">Location:</label>
+                <select id="userLocation" onchange="handleLocationChange()">
+                    <option value="">Select your location</option>
+                    <option value="local">Local (Butha Buthe)</option>
+                    <option value="outside">Outside Local Area</option>
+                </select>
+            </div>
+            <div class="form-group" id="villageGroup" style="display: none;">
+                <label for="userVillage">Village Name:</label>
+                <input type="text" id="userVillage" placeholder="Enter your village name">
+            </div>
+            <div class="form-group" id="transportGroup" style="display: none;">
+                <label for="transportFare">Transport Fare (R):</label>
+                <input type="number" id="transportFare" placeholder="Enter transport fare" min="0" step="0.01">
+            </div>
+            <button class="btn" onclick="proceedToShops()">Start Shopping 🛒</button>
+        </div>
+
+        <!-- Shops Section -->
+        <div id="shopsSection" class="section">
+            <button class="btn back-btn" onclick="showUserInfo()">← Back to Info</button>
+            <h2>Choose Your Shops</h2>
+            <p>Select from our partner stores in Butha Buthe</p>
+            
+            <div class="shop-grid" id="shopsGrid">
+                <!-- Shops will be populated here -->
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="viewCart()">View Cart & Checkout 🛒</button>
+            </div>
+        </div>
+
+        <!-- Shop Products Section -->
+        <div id="shopProducts" class="section">
+            <button class="btn back-btn" onclick="showShops()">← Back to Shops</button>
+            <h2 id="currentShopName"></h2>
+            
+            <input type="text" class="search-box" id="productSearch" placeholder="Search products..." onkeyup="searchProducts()">
+            
+            <div class="category-filter" id="categoryFilter">
+                <button class="category-btn active" onclick="filterByCategory('all')">All</button>
+                <button class="category-btn" onclick="filterByCategory('dairy')">Dairy</button>
+                <button class="category-btn" onclick="filterByCategory('meat')">Meat</button>
+                <button class="category-btn" onclick="filterByCategory('vegetables')">Vegetables</button>
+                <button class="category-btn" onclick="filterByCategory('fruits')">Fruits</button>
+                <button class="category-btn" onclick="filterByCategory('grains')">Grains</button>
+                <button class="category-btn" onclick="filterByCategory('beverages')">Beverages</button>
+                <button class="category-btn" onclick="filterByCategory('snacks')">Snacks</button>
+                <button class="category-btn" onclick="filterByCategory('household')">Household</button>
+            </div>
+            
+            <div class="product-grid" id="productsGrid">
+                <!-- Products will be populated here -->
+            </div>
+        </div>
+
+        <!-- Cart Section -->
+        <div id="cartSection" class="section">
+            <button class="btn back-btn" onclick="showShops()">← Continue Shopping</button>
+            <h2>Your Shopping Cart</h2>
+            
+            <div class="cart-summary" id="cartSummary">
+                <!-- Cart items will be populated here -->
+            </div>
+            
+            <div class="total-section" id="totalSection">
+                <!-- Total will be calculated here -->
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn" onclick="generatePDF()">Download Shopping List (PDF) 📄</button>
+                <button class="btn" onclick="proceedToPayment()">Proceed to Payment 💳</button>
+            </div>
+        </div>
+
+        <!-- Payment Section -->
+        <div id="paymentSection" class="section">
+            <button class="btn back-btn" onclick="viewCart()">← Back to Cart</button>
+            <h2>Payment Options</h2>
+            
+            <div class="payment-methods">
+                <div class="payment-card" onclick="selectPayment('mpesa')">
+                    <h3>📱 M-Pesa</h3>
+                    <p>Pay with M-Pesa mobile money</p>
+                </div>
+                <div class="payment-card" onclick="selectPayment('ecocash')">
+                    <h3>💰 EcoCash</h3>
+                    <p>Pay with EcoCash</p>
+                </div>
+                <div class="payment-card" onclick="selectPayment('cash')">
+                    <h3>💵 Cash on Delivery</h3>
+                    <p>Pay when you receive your order</p>
+                </div>
+                <div class="payment-card" onclick="selectPayment('bank')">
+                    <h3>🏦 Bank Transfer</h3>
+                    <p>Direct bank transfer</p>
+                </div>
+            </div>
+            
+            <div id="paymentDetails" style="display: none;">
+                <h3>Payment Details</h3>
+                <div class="form-group">
+                    <label for="paymentReference">Reference Number:</label>
+                    <input type="text" id="paymentReference" placeholder="Enter payment reference">
+                </div>
+                <button class="btn" onclick="completeOrder()">Complete Order ✅</button>
+            </div>
+        </div>
+
+        <!-- Order Confirmation -->
+        <div id="confirmationSection" class="section">
+            <h2>🎉 Order Confirmed!</h2>
+            <div id="orderDetails">
+                <!-- Order confirmation details -->
+            </div>
+            <button class="btn" onclick="startOver()">Start New Order</button>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = {};
+        let currentShop = '';
+        let cart = [];
+        let selectedPayment = '';
+        
+        // Shop data with products
+        const shops = {
+            'Anwary Supermarket': {
+                type: 'supermarket',
+                products: [
+                    {name: 'Fresh Milk 1L', price: 18.50, category: 'dairy'},
+                    {name: 'Bread White', price: 12.00, category: 'grains'},
+                    {name: 'Eggs (12 pack)', price: 35.00, category: 'dairy'},
+                    {name: 'Rice 2kg', price: 45.00, category: 'grains'},
+                    {name: 'Chicken Breast 1kg', price: 85.00, category: 'meat'},
+                    {name: 'Potatoes 2kg', price: 25.00, category: 'vegetables'},
+                    {name: 'Onions 1kg', price: 22.00, category: 'vegetables'},
+                    {name: 'Tomatoes 1kg', price: 28.00, category: 'vegetables'},
+                    {name: 'Cooking Oil 750ml', price: 32.00, category: 'household'},
+                    {name: 'Sugar 2kg', price: 38.00, category: 'grains'},
+                    {name: 'Salt 500g', price: 8.50, category: 'household'},
+                    {name: 'Tea Bags (80s)', price: 25.00, category: 'beverages'},
+                    {name: 'Coffee 200g', price: 42.00, category: 'beverages'},
+                    {name: 'Butter 500g', price: 55.00, category: 'dairy'},
+                    {name: 'Cheese 200g', price: 48.00, category: 'dairy'},
+                    {name: 'Yogurt 500ml', price: 22.00, category: 'dairy'},
+                    {name: 'Beef Mince 500g', price: 65.00, category: 'meat'},
+                    {name: 'Pork Chops 1kg', price: 95.00, category: 'meat'},
+                    {name: 'Fish Fillet 500g', price: 75.00, category: 'meat'},
+                    {name: 'Carrots 1kg', price: 18.00, category: 'vegetables'},
+                    {name: 'Cabbage 1 head', price: 15.00, category: 'vegetables'},
+                    {name: 'Green Peppers 500g', price: 25.00, category: 'vegetables'},
+                    {name: 'Spinach 500g', price: 12.00, category: 'vegetables'},
+                    {name: 'Apples 1kg', price: 35.00, category: 'fruits'},
+                    {name: 'Bananas 1kg', price: 20.00, category: 'fruits'},
+                    {name: 'Oranges 1kg', price: 28.00, category: 'fruits'},
+                    {name: 'Grapes 500g', price: 45.00, category: 'fruits'},
+                    {name: 'Pasta 500g', price: 18.00, category: 'grains'},
+                    {name: 'Flour 2kg', price: 32.00, category: 'grains'},
+                    {name: 'Oats 1kg', price: 28.00, category: 'grains'},
+                    {name: 'Cereal 500g', price: 45.00, category: 'grains'},
+                    {name: 'Coca Cola 2L', price: 22.00, category: 'beverages'},
+                    {name: 'Orange Juice 1L', price: 28.00, category: 'beverages'},
+                    {name: 'Water 6x500ml', price: 18.00, category: 'beverages'},
+                    {name: 'Energy Drink 330ml', price: 15.00, category: 'beverages'},
+                    {name: 'Biscuits 200g', price: 12.00, category: 'snacks'},
+                    {name: 'Chips 150g', price: 15.00, category: 'snacks'},
+                    {name: 'Chocolate 100g', price: 18.00, category: 'snacks'},
+                    {name: 'Peanuts 200g', price: 22.00, category: 'snacks'},
+                    {name: 'Soap Bar', price: 8.00, category: 'household'},
+                    {name: 'Shampoo 400ml', price: 35.00, category: 'household'},
+                    {name: 'Toothpaste 100ml', price: 18.00, category: 'household'},
+                    {name: 'Toilet Paper 4 rolls', price: 25.00, category: 'household'},
+                    {name: 'Detergent 1kg', price: 42.00, category: 'household'},
+                    {name: 'Dishwashing Liquid 500ml', price: 22.00, category: 'household'},
+                    {name: 'Matches Box', price: 3.00, category: 'household'},
+                    {name: 'Candles 6 pack', price: 15.00, category: 'household'},
+                    {name: 'Batteries AA 4 pack', price: 28.00, category: 'household'},
+                    {name: 'Ice Cream 1L', price: 55.00, category: 'dairy'},
+                    {name: 'Frozen Peas 500g', price: 18.00, category: 'vegetables'},
+                    {name: 'Canned Beans 400g', price: 15.00, category: 'grains'}
+                ]
+            },
+            'Usave Express': {
+                type: 'supermarket',
+                products: [
+                    {name: 'Fresh Milk 1L', price: 19.00, category: 'dairy'},
+                    {name: 'Brown Bread', price: 14.00, category: 'grains'},
+                    {name: 'Eggs (6 pack)', price: 20.00, category: 'dairy'},
+                    {name: 'Maize Meal 2kg', price: 28.00, category: 'grains'},
+                    {name: 'Chicken Thighs 1kg', price: 65.00, category: 'meat'},
+                    {name: 'Sweet Potatoes 2kg', price: 22.00, category: 'vegetables'},
+                    {name: 'Red Onions 1kg', price: 24.00, category: 'vegetables'},
+                    {name: 'Fresh Tomatoes 1kg', price: 30.00, category: 'vegetables'},
+                    {name: 'Sunflower Oil 1L', price: 38.00, category: 'household'},
+                    {name: 'White Sugar 1kg', price: 22.00, category: 'grains'},
+                    {name: 'Table Salt 1kg', price: 12.00, category: 'household'},
+                    {name: 'Rooibos Tea (40s)', price: 18.00, category: 'beverages'},
+                    {name: 'Instant Coffee 100g', price: 28.00, category: 'beverages'},
+                    {name: 'Margarine 500g', price: 32.00, category: 'dairy'},
+                    {name: 'Cheddar Cheese 400g', price: 65.00, category: 'dairy'},
+                    {name: 'Plain Yogurt 1L', price: 35.00, category: 'dairy'},
+                    {name: 'Beef Steak 500g', price: 85.00, category: 'meat'},
+                    {name: 'Lamb Chops 500g', price: 120.00, category: 'meat'},
+                    {name: 'Chicken Wings 1kg', price: 55.00, category: 'meat'},
+                    {name: 'Baby Carrots 500g', price: 22.00, category: 'vegetables'},
+                    {name: 'Butternut Squash 1kg', price: 18.00, category: 'vegetables'},
+                    {name: 'Cucumber 1 piece', price: 8.00, category: 'vegetables'},
+                    {name: 'Lettuce 1 head', price: 12.00, category: 'vegetables'},
+                    {name: 'Red Apples 1kg', price: 38.00, category: 'fruits'},
+                    {name: 'Pears 1kg', price: 42.00, category: 'fruits'},
+                    {name: 'Lemons 500g', price: 18.00, category: 'fruits'},
+                    {name: 'Avocados 3 pieces', price: 25.00, category: 'fruits'},
+                    {name: 'Spaghetti 500g', price: 22.00, category: 'grains'},
+                    {name: 'Cake Flour 2kg', price: 35.00, category: 'grains'},
+                    {name: 'Quinoa 500g', price: 55.00, category: 'grains'},
+                    {name: 'Muesli 750g', price: 48.00, category: 'grains'},
+                    {name: 'Pepsi 2L', price: 20.00, category: 'beverages'},
+                    {name: 'Apple Juice 1L', price: 32.00, category: 'beverages'},
+                    {name: 'Sparkling Water 1L', price: 15.00, category: 'beverages'},
+                    {name: 'Sports Drink 500ml', price: 18.00, category: 'beverages'},
+                    {name: 'Crackers 200g', price: 15.00, category: 'snacks'},
+                    {name: 'Popcorn 100g', price: 12.00, category: 'snacks'},
+                    {name: 'Dark Chocolate 200g', price: 35.00, category: 'snacks'},
+                    {name: 'Cashew Nuts 150g', price: 45.00, category: 'snacks'},
+                    {name: 'Body Wash 300ml', price: 28.00, category: 'household'},
+                    {name: 'Conditioner 400ml', price: 32.00, category: 'household'},
+                    {name: 'Mouthwash 250ml', price: 25.00, category: 'household'},
+                    {name: 'Tissue Paper 12 pack', price: 45.00, category: 'household'},
+                    {name: 'Fabric Softener 1L', price: 35.00, category: 'household'},
+                    {name: 'Floor Cleaner 750ml', price: 28.00, category: 'household'},
+                    {name: 'Light Bulbs 2 pack', price: 35.00, category: 'household'},
+                    {name: 'Aluminum Foil 10m', price: 22.00, category: 'household'},
+                    {name: 'Plastic Bags 50 pack', price: 18.00, category: 'household'},
+                    {name: 'Frozen Yogurt 500ml', price: 35.00, category: 'dairy'},
+                    {name: 'Frozen Spinach 300g', price: 15.00, category: 'vegetables'},
+                    {name: 'Canned Tuna 185g', price: 22.00, category: 'meat'}
+                ]
+            },
+            'Thabelo Supermarket No1': {
+                type: 'supermarket',
+                products: [
+                    {name: 'Long Life Milk 1L', price: 20.00, category: 'dairy'},
+                    {name: 'Whole Wheat Bread', price: 15.00, category: 'grains'},
+                    {name: 'Free Range Eggs (12)', price: 45.00, category: 'dairy'},
+                    {name: 'Basmati Rice 1kg', price: 35.00, category: 'grains'},
+                    {name: 'Organic Chicken 1kg', price: 120.00, category: 'meat'},
+                    {name: 'Baby Potatoes 1kg', price: 28.00, category: 'vegetables'},
+                    {name: 'Spring Onions bunch', price: 8.00, category: 'vegetables'},
+                    {name: 'Cherry Tomatoes 250g', price: 18.00, category: 'vegetables'},
+                    {name: 'Extra Virgin Olive Oil 500ml', price: 65.00, category: 'household'},
+                    {name: 'Brown Sugar 1kg', price: 28.00, category: 'grains'},
+                    {name: 'Sea Salt 500g', price: 15.00, category: 'household'},
+                    {name: 'Green Tea (25s)', price: 32.00, category: 'beverages'},
+                    {name: 'Cappuccino Sachets (10s)', price: 25.00, category: 'beverages'},
+                    {name: 'Organic Butter 250g', price: 45.00, category: 'dairy'},
+                    {name: 'Gouda Cheese 300g', price: 55.00, category: 'dairy'},
+                    {name: 'Greek Yogurt 170g', price: 18.00, category: 'dairy'},
+                    {name: 'Prime Beef 500g', price: 95.00, category: 'meat'},
+                    {name: 'Pork Ribs 1kg', price: 85.00, category: 'meat'},
+                    {name: 'Salmon Fillet 300g', price: 120.00, category: 'meat'},
+                    {name: 'Organic Carrots 500g', price: 25.00, category: 'vegetables'},
+                    {name: 'Red Cabbage 1 head', price: 18.00, category: 'vegetables'},
+                    {name: 'Bell Peppers 3 pack', price: 35.00, category: 'vegetables'},
+                    {name: 'Baby Spinach 150g', price: 18.00, category: 'vegetables'},
+                    {name: 'Gala Apples 1kg', price: 42.00, category: 'fruits'},
+                    {name: 'Kiwi Fruit 6 pack', price: 28.00, category: 'fruits'},
+                    {name: 'Grapefruit 2 pieces', price: 15.00, category: 'fruits'},
+                    {name: 'Strawberries 250g', price: 35.00, category: 'fruits'},
+                    {name: 'Penne Pasta 500g', price: 25.00, category: 'grains'},
+                    {name: 'Self Raising Flour 1kg', price: 22.00, category: 'grains'},
+                    {name: 'Chia Seeds 200g', price: 85.00, category: 'grains'},
+                    {name: 'Granola 500g', price: 65.00, category: 'grains'},
+                    {name: 'Sprite 2L', price: 22.00, category: 'beverages'},
+                    {name: 'Cranberry Juice 1L', price: 45.00, category: 'beverages'},
+                    {name: 'Mineral Water 1.5L', price: 12.00, category: 'beverages'},
+                    {name: 'Protein Shake 330ml', price: 25.00, category: 'beverages'},
+                    {name: 'Rice Cakes 130g', price: 18.00, category: 'snacks'},
+                    {name: 'Trail Mix 200g', price: 35.00, category: 'snacks'},
+                    {name: 'Organic Chocolate 85g', price: 28.00, category: 'snacks'},
+                    {name: 'Macadamia Nuts 100g', price: 65.00, category: 'snacks'},
+                    {name: 'Organic Soap 100g', price: 15.00, category: 'household'},
+                    {name: 'Herbal Shampoo 300ml', price: 45.00, category: 'household'},
+                    {name: 'Natural Toothpaste 75ml', price: 25.00, category: 'household'},
+                    {name: 'Bamboo Toilet Paper 6 rolls', price: 35.00, category: 'household'},
+                    {name: 'Eco Detergent 750ml', price: 48.00, category: 'household'},
+                    {name: 'Plant-based Dish Soap 400ml', price: 28.00, category: 'household'},
+                    {name: 'LED Candles 4 pack', price: 45.00, category: 'household'},
+                    {name: 'Essential Oils 10ml', price: 55.00, category: 'household'},
+                    {name: 'Rechargeable Batteries AA 4 pack', price: 85.00, category: 'household'},
+                    {name: 'Premium Ice Cream 500ml', price: 45.00, category: 'dairy'},
+                    {name: 'Organic Frozen Berries 300g', price: 35.00, category: 'fruits'},
+                    {name: 'Canned Salmon 210g', price: 45.00, category: 'meat'}
+                ]
+            },
+            'Thabelo Supermarket No2': {
+                type: 'supermarket',
+                products: [
+                    {name: 'UHT Milk 1L', price: 18.00, category: 'dairy'},
+                    {name: 'Seeded Bread', price: 16.00, category: 'grains'},
+                    {name: 'Farm Eggs (18 pack)', price: 50.00, category: 'dairy'},
+                    {name: 'Jasmine Rice 2kg', price: 48.00, category: 'grains'},
+                    {name: 'Chicken Drumsticks 1kg', price: 58.00, category: 'meat'},
+                    {name: 'New Potatoes 2kg', price: 32.00, category: 'vegetables'},
+                    {name: 'White Onions 2kg', price: 35.00, category: 'vegetables'},
+                    {name: 'Beef Tomatoes 1kg', price: 32.00, category: 'vegetables'},
+                    {name: 'Vegetable Oil 2L', price: 58.00, category: 'household'},
+                    {name: 'Caster Sugar 500g', price: 18.00, category: 'grains'},
+                    {name: 'Rock Salt 1kg', price: 10.00, category: 'household'},
+                    {name: 'Earl Grey Tea (50s)', price: 35.00, category: 'beverages'},
+                    {name: 'Ground Coffee 250g', price: 55.00, category: 'beverages'},
+                    {name: 'Salted Butter 250g', price: 35.00, category: 'dairy'},
+                    {name: 'Mozzarella Cheese 250g', price: 42.00, category: 'dairy'},
+                    {name: 'Strawberry Yogurt 500ml', price: 28.00, category: 'dairy'},
+                    {name: 'Lamb Leg 1kg', price: 180.00, category: 'meat'},
+                    {name: 'Boerewors 500g', price: 65.00, category: 'meat'},
+                    {name: 'Hake Fillet 400g', price: 85.00, category: 'meat'},
+                    {name: 'Purple Carrots 500g', price: 28.00, category: 'vegetables'},
+                    {name: 'Chinese Cabbage 1 head', price: 22.00, category: 'vegetables'},
+                    {name: 'Jalapeño Peppers 100g', price: 15.00, category: 'vegetables'},
+                    {name: 'Swiss Chard 500g', price: 18.00, category: 'vegetables'},
+                    {name: 'Granny Smith Apples 1kg', price: 38.00, category: 'fruits'},
+                    {name: 'Navel Oranges 2kg', price: 45.00, category: 'fruits'},
+                    {name: 'Limes 250g', price: 15.00, category: 'fruits'},
+                    {name: 'Pineapple 1 whole', price: 35.00, category: 'fruits'},
+                    {name: 'Fusilli Pasta 500g', price: 20.00, category: 'grains'},
+                    {name: 'Bread Flour 2.5kg', price: 42.00, category: 'grains'},
+                    {name: 'Flax Seeds 250g', price: 45.00, category: 'grains'},
+                    {name: 'Corn Flakes 500g', price: 35.00, category: 'grains'},
+                    {name: 'Fanta 2L', price: 20.00, category: 'beverages'},
+                    {name: 'Grape Juice 1L', price: 38.00, category: 'beverages'},
+                    {name: 'Tonic Water 6x200ml', price: 25.00, category: 'beverages'},
+                    {name: 'Iced Tea 500ml', price: 15.00, category: 'beverages'},
+                    {name: 'Digestive Biscuits 400g', price: 22.00, category: 'snacks'},
+                    {name: 'Pretzels 200g', price: 18.00, category: 'snacks'},
+                    {name: 'Milk Chocolate 150g', price: 25.00, category: 'snacks'},
+                    {name: 'Almonds 250g', price: 55.00, category: 'snacks'},
+                    {name: 'Liquid Soap 500ml', price: 25.00, category: 'household'},
+                    {name: 'Anti-Dandruff Shampoo 400ml', price: 42.00, category: 'household'},
+                    {name: 'Whitening Toothpaste 125ml', price: 28.00, category: 'household'},
+                    {name: 'Kitchen Towels 2 rolls', price: 18.00, category: 'household'},
+                    {name: 'Color Detergent 2kg', price: 65.00, category: 'household'},
+                    {name: 'Glass Cleaner 500ml', price: 22.00, category: 'household'},
+                    {name: 'Fire Lighters 32 pack', price: 15.00, category: 'household'},
+                    {name: 'Air Freshener 300ml', price: 25.00, category: 'household'},
+                    {name: 'Alkaline Batteries AAA 8 pack', price: 45.00, category: 'household'},
+                    {name: 'Gelato 750ml', price: 65.00, category: 'dairy'},
+                    {name: 'Frozen Broccoli 500g', price: 22.00, category: 'vegetables'},
+                    {name: 'Canned Pilchards 400g', price: 18.00, category: 'meat'}
+                ]
+            },
+            'Grens Supermarket': {
+                type: 'supermarket',
+                products: [
+                    {name: 'Skimmed Milk 1L', price: 19.50, category: 'dairy'},
+                    {name: 'Rye Bread', price: 18.00, category: 'grains'},
+                    {name: 'Quail Eggs (12 pack)', price: 35.00, category: 'dairy'},
+                    {name: 'Wild Rice 1kg', price: 65.00, category: 'grains'},
+                    {name: 'Turkey Breast 500g', price: 95.00, category: 'meat'},
+                    {name: 'Fingerling Potatoes 1kg', price: 35.00, category: 'vegetables'},
+                    {name: 'Shallots 250g', price: 22.00, category: 'vegetables'},
+                    {name: 'Heirloom Tomatoes 500g', price: 45.00, category: 'vegetables'},
+                    {name: 'Coconut Oil 400ml', price: 55.00, category: 'household'},
+                    {name: 'Coconut Sugar 500g', price: 45.00, category: 'grains'},
+                    {name: 'Himalayan Salt 250g', price: 25.00, category: 'household'},
+                    {name: 'Chamomile Tea (20s)', price: 28.00, category: 'beverages'},
+                    {name: 'Espresso Beans 200g', price: 85.00, category: 'beverages'},
+                    {name: 'Ghee 200g', price: 65.00, category: 'dairy'},
+                    {name: 'Parmesan Cheese 150g', price: 85.00, category: 'dairy'},
+                    {name: 'Kefir 500ml', price: 35.00, category: 'dairy'},
+                    {name: 'Venison Steaks 400g', price: 150.00, category: 'meat'},
+                    {name: 'Duck Breast 300g', price: 120.00, category: 'meat'},
+                    {name: 'Prawns 300g', price: 95.00, category: 'meat'},
+                    {name: 'Rainbow Carrots 500g', price: 32.00, category: 'vegetables'},
+                    {name: 'Kale 200g', price: 18.00, category: 'vegetables'},
+                    {name: 'Habanero Peppers 50g', price: 12.00, category: 'vegetables'},
+                    {name: 'Rocket Leaves 100g', price: 22.00, category: 'vegetables'},
+                    {name: 'Pink Lady Apples 1kg', price: 55.00, category: 'fruits'},
+                    {name: 'Dragon Fruit 1 piece', price: 35.00, category: 'fruits'},
+                    {name: 'Key Limes 150g', price: 18.00, category: 'fruits'},
+                    {name: 'Passion Fruit 4 pieces', price: 25.00, category: 'fruits'},
+                    {name: 'Gluten-Free Pasta 400g', price: 45.00, category: 'grains'},
+                    {name: 'Almond Flour 500g', price: 85.00, category: 'grains'},
+                    {name: 'Hemp Seeds 150g', price: 65.00, category: 'grains'},
+                    {name: 'Protein Cereal 400g', price: 75.00, category: 'grains'},
+                    {name: 'Kombucha 330ml', price: 28.00, category: 'beverages'},
+                    {name: 'Pomegranate Juice 500ml', price: 45.00, category: 'beverages'},
+                    {name: 'Coconut Water 500ml', price: 22.00, category: 'beverages'},
+                    {name: 'Matcha Latte 250ml', price: 35.00, category: 'beverages'},
+                    {name: 'Seed Crackers 150g', price: 35.00, category: 'snacks'},
+                    {name: 'Kale Chips 40g', price: 25.00, category: 'snacks'},
+                    {name: 'Raw Chocolate 70g', price: 45.00, category: 'snacks'},
+                    {name: 'Pistachios 200g', price: 85.00, category: 'snacks'},
+                    {name: 'Castile Soap 250ml', price: 38.00, category: 'household'},
+                    {name: 'Sulfate-Free Shampoo 350ml', price: 55.00, category: 'household'},
+                    {name: 'Charcoal Toothpaste 100g', price: 35.00, category: 'household'},
+                    {name: 'Recycled Toilet Paper 8 rolls', price: 45.00, category: 'household'},
+                    {name: 'Enzyme Detergent 1.5L', price: 75.00, category: 'household'},
+                    {name: 'Citrus Degreaser 750ml', price: 42.00, category: 'household'},
+                    {name: 'Soy Candles 3 pack', price: 65.00, category: 'household'},
+                    {name: 'Aromatherapy Diffuser Oil 15ml', price: 45.00, category: 'household'},
+                    {name: 'Solar Batteries AA 4 pack', price: 95.00, category: 'household'},
+                    {name: 'Artisan Ice Cream 400ml', price: 55.00, category: 'dairy'},
+                    {name: 'Organic Frozen Mango 400g', price: 42.00, category: 'fruits'},
+                    {name: 'Wild Caught Tuna 170g', price: 65.00, category: 'meat'}
+                ]
+            },
+            'Savemore Supermarket': {
+                type: 'supermarket',
+                products: [
+                    {name: 'Low Fat Milk 1L', price: 17.50, category: 'dairy'},
+                    {name: 'Sliced Bread', price: 11.50, category: 'grains'},
+                    {name: 'Medium Eggs (30 pack)', price: 75.00, category: 'dairy'},
+                    {name: 'Parboiled Rice 5kg', price: 85.00, category: 'grains'},
+                    {name: 'Whole Chicken 1.5kg', price: 75.00, category: 'meat'},
+                    {name: 'Potatoes 10kg', price: 85.00, category: 'vegetables'},
+                    {name: 'Onions 5kg', price: 95.00, category: 'vegetables'},
+                    {name: 'Tomatoes 3kg', price: 75.00, category: 'vegetables'},
+                    {name: 'Sunflower Oil 5L', price: 145.00, category: 'household'},
+                    {name: 'White Sugar 5kg', price: 95.00, category: 'grains'},
+                    {name: 'Coarse Salt 2kg', price: 18.00, category: 'household'},
+                    {name: 'Black Tea (100s)', price: 45.00, category: 'beverages'},
+                    {name: 'Instant Coffee 500g', price: 85.00, category: 'beverages'},
+                    {name: 'Margarine 1kg', price: 55.00, category: 'dairy'},
+                    {name: 'Processed Cheese 1kg', price: 95.00, category: 'dairy'},
+                    {name: 'Drinking Yogurt 1L', price: 32.00, category: 'dairy'},
+                    {name: 'Beef Chuck 2kg', price: 185.00, category: 'meat'},
+                    {name: 'Pork Shoulder 1kg', price: 95.00, category: 'meat'},
+                    {name: 'Frozen Fish 1kg', price: 85.00, category: 'meat'},
+                    {name: 'Carrots 3kg', price: 45.00, category: 'vegetables'},
+                    {name: 'Cabbage 3 heads', price: 35.00, category: 'vegetables'},
+                    {name: 'Mixed Peppers 1kg', price: 55.00, category: 'vegetables'},
+                    {name: 'Spinach 1kg', price: 25.00, category: 'vegetables'},
+                    {name: 'Red Apples 3kg', price: 95.00, category: 'fruits'},
+                    {name: 'Bananas 3kg', price: 55.00, category: 'fruits'},
+                    {name: 'Oranges 3kg', price: 75.00, category: 'fruits'},
+                    {name: 'Mixed Grapes 1kg', price: 65.00, category: 'fruits'},
+                    {name: 'Macaroni 1kg', price: 28.00, category: 'grains'},
+                    {name: 'All Purpose Flour 5kg', price: 75.00, category: 'grains'},
+                    {name: 'Rolled Oats 2kg', price: 48.00, category: 'grains'},
+                    {name: 'Breakfast Cereal 1kg', price: 85.00, category: 'grains'},
+                    {name: 'Cola 2L x 6 pack', price: 120.00, category: 'beverages'},
+                    {name: 'Mixed Fruit Juice 2L', price: 45.00, category: 'beverages'},
+                    {name: 'Still Water 1.5L x 12', price: 85.00, category: 'beverages'},
+                    {name: 'Energy Drinks 6 pack', price: 75.00, category: 'beverages'},
+                    {name: 'Family Biscuits 500g', price: 25.00, category: 'snacks'},
+                    {name: 'Party Mix Chips 500g', price: 35.00, category: 'snacks'},
+                    {name: 'Sharing Chocolate 300g', price: 45.00, category: 'snacks'},
+                    {name: 'Mixed Nuts 500g', price: 75.00, category: 'snacks'},
+                    {name: 'Family Soap Pack 6 bars', price: 35.00, category: 'household'},
+                    {name: 'Economy Shampoo 1L', price: 48.00, category: 'household'},
+                    {name: 'Family Toothpaste 3 pack', price: 45.00, category: 'household'},
+                    {name: 'Toilet Paper 24 rolls', price: 125.00, category: 'household'},
+                    {name: 'Washing Powder 5kg', price: 155.00, category: 'household'},
+                    {name: 'Multi-Purpose Cleaner 2L', price: 55.00, category: 'household'},
+                    {name: 'Safety Matches 10 boxes', price: 18.00, category: 'household'},
+                    {name: 'Household Candles 20 pack', price: 45.00, category: 'household'},
+                    {name: 'Standard Batteries 12 pack', price: 65.00, category: 'household'},
+                    {name: 'Family Ice Cream 2L', price: 85.00, category: 'dairy'},
+                    {name: 'Frozen Mixed Vegetables 1kg', price: 35.00, category: 'vegetables'},
+                    {name: 'Canned Fish Variety 6 pack', price: 75.00, category: 'meat'}
+                ]
+            },
+            'Friendly Supermarket': {
+                type: 'supermarket',
+                products: [
+                    {name: 'Almond Milk 1L', price: 35.00, category: 'dairy'},
+                    {name: 'Gluten-Free Bread', price: 28.00, category: 'grains'},
+                    {name: 'Organic Eggs (12 pack)', price: 55.00, category: 'dairy'},
+                    {name: 'Brown Rice 1kg', price: 32.00, category: 'grains'},
+                    {name: 'Free-Range Chicken 1kg', price: 125.00, category: 'meat'},
+                    {name: 'Organic Potatoes 1kg', price: 38.00, category: 'vegetables'},
+                    {name: 'Purple Onions 500g', price: 18.00, category: 'vegetables'},
+                    {name: 'Roma Tomatoes 500g', price: 25.00, category: 'vegetables'},
+                    {name: 'Avocado Oil 250ml', price: 85.00, category: 'household'},
+                    {name: 'Raw Sugar 1kg', price: 35.00, category: 'grains'},
+                    {name: 'Pink Salt 300g', price: 28.00, category: 'household'},
+                    {name: 'Herbal Tea Mix (30s)', price: 42.00, category: 'beverages'},
+                    {name: 'Fair Trade Coffee 300g', price: 95.00, category: 'beverages'},
+                    {name: 'Coconut Butter 200g', price: 55.00, category: 'dairy'},
+                    {name: 'Vegan Cheese 200g', price: 65.00, category: 'dairy'},
+                    {name: 'Coconut Yogurt 400ml', price: 45.00, category: 'dairy'},
+                    {name: 'Grass-Fed Beef 500g', price: 145.00, category: 'meat'},
+                    {name: 'Organic Pork 500g', price: 125.00, category: 'meat'},
+                    {name: 'Sustainable Fish 400g', price: 95.00, category: 'meat'},
+                    {name: 'Heirloom Carrots 500g', price: 35.00, category: 'vegetables'},
+                    {name: 'Organic Broccoli 500g', price: 28.00, category: 'vegetables'},
+                    {name: 'Organic Peppers 400g', price: 45.00, category: 'vegetables'},
+                    {name: 'Baby Spinach 250g', price: 25.00, category: 'vegetables'},
+                    {name: 'Organic Apples 1kg', price: 65.00, category: 'fruits'},
+                    {name: 'Fair Trade Bananas 1kg', price: 32.00, category: 'fruits'},
+                    {name: 'Blood Oranges 1kg', price: 48.00, category: 'fruits'},
+                    {name: 'Organic Berries 300g', price: 65.00, category: 'fruits'},
+                    {name: 'Ancient Grain Pasta 400g', price: 38.00, category: 'grains'},
+                    {name: 'Spelt Flour 1kg', price: 45.00, category: 'grains'},
+                    {name: 'Pumpkin Seeds 200g', price: 55.00, category: 'grains'},
+                    {name: 'Superfood Cereal 350g', price: 85.00, category: 'grains'},
+                    {name: 'Organic Cola 500ml', price: 18.00, category: 'beverages'},
+                    {name: 'Cold-Pressed Juice 400ml', price: 38.00, category: 'beverages'},
+                    {name: 'Alkaline Water 1L', price: 22.00, category: 'beverages'},
+                    {name: 'Wellness Shot 60ml', price: 25.00, category: 'beverages'},
+                    {name: 'Quinoa Crackers 120g', price: 28.00, category: 'snacks'},
+                    {name: 'Veggie Chips 100g', price: 22.00, category: 'snacks'},
+                    {name: 'Vegan Chocolate 90g', price: 35.00, category: 'snacks'},
+                    {name: 'Brazil Nuts 150g', price: 75.00, category: 'snacks'},
+                    {name: 'Zero-Waste Soap Bar 120g', price: 25.00, category: 'household'},
+                    {name: 'Organic Shampoo Bar 80g', price: 35.00, category: 'household'},
+                    {name: 'Bamboo Toothpaste 100ml', price: 32.00, category: 'household'},
+                    {name: 'Compostable Toilet Paper 6 rolls', price: 42.00, category: 'household'},
+                    {name: 'Plant-Based Detergent 1L', price: 55.00, category: 'household'},
+                    {name: 'Vinegar Cleaner 500ml', price: 28.00, category: 'household'},
+                    {name: 'Beeswax Candles 4 pack', price: 55.00, category: 'household'},
+                    {name: 'Essential Oil Blend 12ml', price: 65.00, category: 'household'},
+                    {name: 'Eco Batteries AA 4 pack', price: 75.00, category: 'household'},
+                    {name: 'Dairy-Free Ice Cream 500ml', price: 65.00, category: 'dairy'},
+                    {name: 'Frozen Superfood Mix 350g', price: 45.00, category: 'vegetables'},
+                    {name: 'Sustainably Caught Fish 200g', price: 55.00, category: 'meat'}
+                ]
+            },
+            'Salemane Fruits and Verges': {
+                type: 'fruits_vegetables',
+                products: [
+                    {name: 'Fresh Bananas 1kg', price: 18.00, category: 'fruits'},
+                    {name: 'Red Apples 1kg', price: 32.00, category: 'fruits'},
+                    {name: 'Naval Oranges 1kg', price: 25.00, category: 'fruits'},
+                    {name: 'Ripe Avocados 3 pieces', price: 22.00, category: 'fruits'},
+                    {name: 'Sweet Grapes 500g', price: 35.00, category: 'fruits'},
+                    {name: 'Juicy Pears 1kg', price: 38.00, category: 'fruits'},
+                    {name: 'Fresh Lemons 500g', price: 15.00, category: 'fruits'},
+                    {name: 'Ripe Mangoes 2 pieces', price: 25.00, category: 'fruits'},
+                    {name: 'Sweet Pineapple 1 whole', price: 28.00, category: 'fruits'},
+                    {name: 'Red Watermelon 1 whole', price: 45.00, category: 'fruits'},
+                    {name: 'Cantaloupe Melon 1 whole', price: 35.00, category: 'fruits'},
+                    {name: 'Fresh Strawberries 250g', price: 32.00, category: 'fruits'},
+                    {name: 'Plums 500g', price: 28.00, category: 'fruits'},
+                    {name: 'Peaches 500g', price: 35.00, category: 'fruits'},
+                    {name: 'Kiwi Fruits 6 pieces', price: 25.00, category: 'fruits'},
+                    {name: 'Fresh Papaya 1 whole', price: 22.00, category: 'fruits'},
+                    {name: 'Green Grapes 500g', price: 32.00, category: 'fruits'},
+                    {name: 'Red Grapefruit 2 pieces', price: 18.00, category: 'fruits'},
+                    {name: 'Sweet Limes 300g', price: 12.00, category: 'fruits'},
+                    {name: 'Passion Fruits 6 pieces', price: 28.00, category: 'fruits'},
+                    {name: 'Fresh Potatoes 2kg', price: 22.00, category: 'vegetables'},
+                    {name: 'White Onions 1kg', price: 18.00, category: 'vegetables'},
+                    {name: 'Red Tomatoes 1kg', price: 25.00, category: 'vegetables'},
+                    {name: 'Orange Carrots 1kg', price: 15.00, category: 'vegetables'},
+                    {name: 'Green Cabbage 1 head', price: 12.00, category: 'vegetables'},
+                    {name: 'Fresh Spinach 500g', price: 10.00, category: 'vegetables'},
+                    {name: 'Green Peppers 500g', price: 22.00, category: 'vegetables'},
+                    {name: 'Cucumber 2 pieces', price: 12.00, category: 'vegetables'},
+                    {name: 'Fresh Lettuce 1 head', price: 10.00, category: 'vegetables'},
+                    {name: 'Butternut Squash 1kg', price: 15.00, category: 'vegetables'},
+                    {name: 'Sweet Corn 4 cobs', price: 20.00, category: 'vegetables'},
+                    {name: 'Green Beans 500g', price: 18.00, category: 'vegetables'},
+                    {name: 'Fresh Broccoli 500g', price: 22.00, category: 'vegetables'},
+                    {name: 'Cauliflower 1 head', price: 18.00, category: 'vegetables'},
+                    {name: 'Red Peppers 500g', price: 28.00, category: 'vegetables'},
+                    {name: 'Cherry Tomatoes 250g', price: 15.00, category: 'vegetables'},
+                    {name: 'Baby Potatoes 1kg', price: 25.00, category: 'vegetables'},
+                    {name: 'Spring Onions 1 bunch', price: 8.00, category: 'vegetables'},
+                    {name: 'Fresh Garlic 200g', price: 12.00, category: 'vegetables'},
+                    {name: 'Fresh Ginger 200g', price: 15.00, category: 'vegetables'},
+                    {name: 'Fresh Herbs Mix 100g', price: 18.00, category: 'vegetables'},
+                    {name: 'Sweet Potatoes 1kg', price: 20.00, category: 'vegetables'},
+                    {name: 'Red Onions 1kg', price: 20.00, category: 'vegetables'},
+                    {name: 'Yellow Peppers 500g', price: 25.00, category: 'vegetables'},
+                    {name: 'Fresh Chillies 100g', price: 8.00, category: 'vegetables'},
+                    {name: 'Baby Carrots 500g', price: 18.00, category: 'vegetables'},
+                    {name: 'Celery Stalks 3 pieces', price: 12.00, category: 'vegetables'},
+                    {name: 'Fresh Beetroot 500g', price: 15.00, category: 'vegetables'},
+                    {name: 'Green Onions 1 bunch', price: 8.00, category: 'vegetables'},
+                    {name: 'Fresh Parsley 100g', price: 10.00, category: 'vegetables'},
+                    {name: 'Leeks 2 pieces', price: 15.00, category: 'vegetables'}
+                ]
+            },
+            'City Boys Fruits and Veggies': {
+                type: 'fruits_vegetables',
+                products: [
+                    {name: 'Premium Bananas 1kg', price: 22.00, category: 'fruits'},
+                    {name: 'Fuji Apples 1kg', price: 38.00, category: 'fruits'},
+                    {name: 'Valencia Oranges 1kg', price: 28.00, category: 'fruits'},
+                    {name: 'Large Avocados 4 pieces', price: 32.00, category: 'fruits'},
+                    {name: 'Thompson Grapes 500g', price: 42.00, category: 'fruits'},
+                    {name: 'Conference Pears 1kg', price: 45.00, category: 'fruits'},
+                    {name: 'Meyer Lemons 500g', price: 18.00, category: 'fruits'},
+                    {name: 'Tommy Mangoes 3 pieces', price: 35.00, category: 'fruits'},
+                    {name: 'Golden Pineapple 1 whole', price: 35.00, category: 'fruits'},
+                    {name: 'Seedless Watermelon 1 whole', price: 55.00, category: 'fruits'},
+                    {name: 'Honeydew Melon 1 whole', price: 42.00, category: 'fruits'},
+                    {name: 'Organic Strawberries 300g', price: 45.00, category: 'fruits'},
+                    {name: 'Sweet Plums 500g', price: 35.00, category: 'fruits'},
+                    {name: 'White Peaches 500g', price: 42.00, category: 'fruits'},
+                    {name: 'Gold Kiwis 8 pieces', price: 35.00, category: 'fruits'},
+                    {name: 'Red Papaya 1 whole', price: 28.00, category: 'fruits'},
+                    {name: 'Black Grapes 500g', price: 38.00, category: 'fruits'},
+                    {name: 'Pink Grapefruit 3 pieces', price: 25.00, category: 'fruits'},
+                    {name: 'Tahiti Limes 400g', price: 18.00, category: 'fruits'},
+                    {name: 'Granadilla 8 pieces', price: 35.00, category: 'fruits'},
+                    {name: 'New Potatoes 2kg', price: 28.00, category: 'vegetables'},
+                    {name: 'Spanish Onions 1kg', price: 22.00, category: 'vegetables'},
+                    {name: 'Vine Tomatoes 1kg', price: 32.00, category: 'vegetables'},
+                    {name: 'Dutch Carrots 1kg', price: 20.00, category: 'vegetables'},
+                    {name: 'Pointed Cabbage 1 head', price: 18.00, category: 'vegetables'},
+                    {name: 'Baby Spinach 300g', price: 15.00, category: 'vegetables'},
+                    {name: 'Colored Peppers Mix 600g', price: 35.00, category: 'vegetables'},
+                    {name: 'Lebanese Cucumber 3 pieces', price: 18.00, category: 'vegetables'},
+                    {name: 'Butter Lettuce 1 head', price: 15.00, category: 'vegetables'},
+                    {name: 'Crown Pumpkin 1kg', price: 18.00, category: 'vegetables'},
+                    {name: 'Super Sweet Corn 6 cobs', price: 28.00, category: 'vegetables'},
+                    {name: 'French Beans 500g', price: 25.00, category: 'vegetables'},
+                    {name: 'Tender Broccoli 600g', price: 28.00, category: 'vegetables'},
+                    {name: 'Snow White Cauliflower 1 head', price: 25.00, category: 'vegetables'},
+                    {name: 'Mini Sweet Peppers 300g', price: 32.00, category: 'vegetables'},
+                    {name: 'Grape Tomatoes 300g', price: 22.00, category: 'vegetables'},
+                    {name: 'Gourmet Potatoes 1kg', price: 32.00, category: 'vegetables'},
+                    {name: 'Salad Onions 2 bunches', price: 12.00, category: 'vegetables'},
+                    {name: 'Elephant Garlic 300g', price: 18.00, category: 'vegetables'},
+                    {name: 'Baby Ginger 250g', price: 22.00, category: 'vegetables'},
+                    {name: 'Gourmet Herb Selection 150g', price: 28.00, category: 'vegetables'},
+                    {name: 'Purple Sweet Potatoes 1kg', price: 28.00, category: 'vegetables'},
+                    {name: 'Pickling Onions 500g', price: 25.00, category: 'vegetables'},
+                    {name: 'Rainbow Peppers 400g', price: 35.00, category: 'vegetables'},
+                    {name: 'Bird Eye Chillies 50g', price: 12.00, category: 'vegetables'},
+                    {name: 'Heritage Carrots 600g', price: 25.00, category: 'vegetables'},
+                    {name: 'Organic Celery 1 bunch', price: 18.00, category: 'vegetables'},
+                    {name: 'Golden Beetroot 600g', price: 22.00, category: 'vegetables'},
+                    {name: 'Thai Basil 100g', price: 15.00, category: 'vegetables'},
+                    {name: 'Baby Leeks 3 pieces', price: 22.00, category: 'vegetables'}
+                ]
+            },
+            'Letata Fruits and Verges': {
+                type: 'fruits_vegetables',
+                products: [
+                    {name: 'Local Bananas 1kg', price: 16.00, category: 'fruits'},
+                    {name: 'Red Delicious Apples 1kg', price: 30.00, category: 'fruits'},
+                    {name: 'Sweet Oranges 1kg', price: 22.00, category: 'fruits'},
+                    {name: 'Ripe Avocados 2 pieces', price: 18.00, category: 'fruits'},
+                    {name: 'Sweet Grapes 400g', price: 28.00, category: 'fruits'},
+                    {name: 'Juicy Pears 800g', price: 32.00, category: 'fruits'},
+                    {name: 'Sour Lemons 400g', price: 12.00, category: 'fruits'},
+                    {name: 'Sweet Mangoes 2 pieces', price: 22.00, category: 'fruits'},
+                    {name: 'Fresh Pineapple 1 medium', price: 25.00, category: 'fruits'},
+                    {name: 'Small Watermelon 1 whole', price: 35.00, category: 'fruits'},
+                    {name: 'Sweet Melon 1 whole', price: 28.00, category: 'fruits'},
+                    {name: 'Fresh Strawberries 200g', price: 25.00, category: 'fruits'},
+                    {name: 'Red Plums 400g', price: 25.00, category: 'fruits'},
+                    {name: 'Sweet Peaches 400g', price: 28.00, category: 'fruits'},
+                    {name: 'Green Kiwis 5 pieces', price: 20.00, category: 'fruits'},
+                    {name: 'Ripe Papaya 1 small', price: 18.00, category: 'fruits'},
+                    {name: 'White Grapes 400g', price: 30.00, category: 'fruits'},
+                    {name: 'White Grapefruit 2 pieces', price: 15.00, category: 'fruits'},
+                    {name: 'Green Limes 250g', price: 10.00, category: 'fruits'},
+                    {name: 'Passion Fruits 5 pieces', price: 22.00, category: 'fruits'},
+                    {name: 'White Potatoes 2kg', price: 20.00, category: 'vegetables'},
+                    {name: 'Yellow Onions 1kg', price: 16.00, category: 'vegetables'},
+                    {name: 'Fresh Tomatoes 1kg', price: 22.00, category: 'vegetables'},
+                    {name: 'Fresh Carrots 1kg', price: 14.00, category: 'vegetables'},
+                    {name: 'Fresh Cabbage 1 head', price: 10.00, category: 'vegetables'},
+                    {name: 'Green Spinach 400g', price: 8.00, category: 'vegetables'},
+                    {name: 'Mixed Peppers 400g', price: 18.00, category: 'vegetables'},
+                    {name: 'Fresh Cucumber 2 pieces', price: 10.00, category: 'vegetables'},
+                    {name: 'Green Lettuce 1 head', price: 8.00, category: 'vegetables'},
+                    {name: 'Orange Pumpkin 1kg', price: 12.00, category: 'vegetables'},
+                    {name: 'Sweet Corn 3 cobs', price: 15.00, category: 'vegetables'},
+                    {name: 'String Beans 400g', price: 15.00, category: 'vegetables'},
+                    {name: 'Green Broccoli 400g', price: 18.00, category: 'vegetables'},
+                    {name: 'White Cauliflower 1 head', price: 15.00, category: 'vegetables'},
+                    {name: 'Green Peppers 400g', price: 20.00, category: 'vegetables'},
+                    {name: 'Baby Tomatoes 200g', price: 12.00, category: 'vegetables'},
+                    {name: 'Small Potatoes 1kg', price: 22.00, category: 'vegetables'},
+                    {name: 'Green Onions 1 bunch', price: 6.00, category: 'vegetables'},
+                    {name: 'Local Garlic 150g', price: 8.00, category: 'vegetables'},
+                    {name: 'Fresh Ginger 150g', price: 12.00, category: 'vegetables'},
+                    {name: 'Mixed Herbs 80g', price: 12.00, category: 'vegetables'},
+                    {name: 'Orange Sweet Potatoes 1kg', price: 18.00, category: 'vegetables'},
+                    {name: 'Small Red Onions 800g', price: 16.00, category: 'vegetables'},
+                    {name: 'Hot Peppers 80g', price: 6.00, category: 'vegetables'},
+                    {name: 'Small Carrots 400g', price: 12.00, category: 'vegetables'},
+                    {name: 'Fresh Celery 2 stalks', price: 8.00, category: 'vegetables'},
+                    {name: 'Red Beetroot 400g', price: 12.00, category: 'vegetables'},
+                    {name: 'Fresh Coriander 80g', price: 8.00, category: 'vegetables'},
+                    {name: 'Small Leeks 2 pieces', price: 12.00, category: 'vegetables'},
+                    {name: 'Wild Spinach 300g', price: 10.00, category: 'vegetables'}
+                ]
+            },
+            'Line Up Supermarket': {
+                type: 'supermarket',
+                products: [
+                    {name: 'Full Cream Milk 1L', price: 19.00, category: 'dairy'},
+                    {name: 'White Bread Loaf', price: 13.00, category: 'grains'},
+                    {name: 'Large Eggs (18 pack)', price: 48.00, category: 'dairy'},
+                    {name: 'Long Grain Rice 2kg', price: 42.00, category: 'grains'},
+                    {name: 'Chicken Pieces 1kg', price: 70.00, category: 'meat'},
+                    {name: 'Washing Potatoes 2kg', price: 24.00, category: 'vegetables'},
+                    {name: 'Cooking Onions 1kg', price: 20.00, category: 'vegetables'},
+                    {name: 'Salad Tomatoes 1kg', price: 26.00, category: 'vegetables'},
+                    {name: 'Pure Sunflower Oil 750ml', price: 34.00, category: 'household'},
+                    {name: 'Granulated Sugar 2kg', price: 36.00, category: 'grains'},
+                    {name: 'Iodated Salt 500g', price: 9.00, category: 'household'},
+                    {name: 'Five Roses Tea (62s)', price: 28.00, category: 'beverages'},
+                    {name: 'Nescafe Coffee 200g', price: 48.00, category: 'beverages'},
+                    {name: 'Stork Margarine 500g', price: 38.00, category: 'dairy'},
+                    {name: 'Gouda Cheese 250g', price: 45.00, category: 'dairy'},
+                    {name: 'Vanilla Yogurt 500ml', price: 24.00, category: 'dairy'},
+                    {name: 'Beef Stewing Meat 500g', price: 72.00, category: 'meat'},
+                    {name: 'Pork Rashers 400g', price: 58.00, category: 'meat'},
+                    {name: 'Fresh Fish 500g', price: 68.00, category: 'meat'},
+                    {name: 'Baby Carrots 500g', price: 19.00, category: 'vegetables'},
+                    {name: 'White Cabbage 1 head', price: 14.00, category: 'vegetables'},
+                    {name: 'Sweet Peppers 500g', price: 24.00, category: 'vegetables'},
+                    {name: 'Fresh Spinach 500g', price: 11.00, category: 'vegetables'},
+                    {name: 'Golden Apples 1kg', price: 34.00, category: 'fruits'},
+                    {name: 'Yellow Bananas 1kg', price: 19.00, category: 'fruits'},
+                    {name: 'Navel Oranges 1kg', price: 26.00, category: 'fruits'},
+                    {name: 'Red Grapes 500g', price: 38.00, category: 'fruits'},
+                    {name: 'Penne Pasta 500g', price: 19.00, category: 'grains'},
+                    {name: 'Plain Flour 2kg', price: 34.00, category: 'grains'},
+                    {name: 'Instant Oats 1kg', price: 26.00, category: 'grains'},
+                    {name: 'Wheat Bix 500g', price: 38.00, category: 'grains'},
+                    {name: 'Coca Cola 2L', price: 21.00, category: 'beverages'},
+                    {name: 'Tropical Juice 1L', price: 26.00, category: 'beverages'},
+                    {name: 'Spring Water 1.5L', price: 14.00, category: 'beverages'},
+                    {name: 'Red Bull 250ml', price: 16.00, category: 'beverages'},
+                    {name: 'Marie Biscuits 200g', price: 14.00, category: 'snacks'},
+                    {name: 'Simba Chips 120g', price: 14.00, category: 'snacks'},
+                    {name: 'Cadbury Chocolate 150g', price: 26.00, category: 'snacks'},
+                    {name: 'Salted Peanuts 200g', price: 24.00, category: 'snacks'},
+                    {name: 'Protex Soap 175g', price: 12.00, category: 'household'},
+                    {name: 'Head & Shoulders 400ml', price: 38.00, category: 'household'},
+                    {name: 'Colgate Toothpaste 100ml', price: 19.00, category: 'household'},
+                    {name: 'Scottex Toilet Paper 9 rolls', price: 58.00, category: 'household'},
+                    {name: 'Omo Washing Powder 2kg', price: 78.00, category: 'household'},
+                    {name: 'Sunlight Liquid 750ml', price: 26.00, category: 'household'},
+                    {name: 'Lion Matches 10 boxes', price: 16.00, category: 'household'},
+                    {name: 'White Candles 12 pack', price: 28.00, category: 'household'},
+                    {name: 'Energizer Batteries AA 8 pack', price: 58.00, category: 'household'},
+                    {name: 'Magnum Ice Cream 440ml', price: 48.00, category: 'dairy'},
+                    {name: 'McCain Vegetables 400g', price: 19.00, category: 'vegetables'},
+                    {name: 'Lucky Star Pilchards 400g', price: 16.00, category: 'meat'}
+                ]
+            }
+        };
+
+        // Utility functions
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function handleLocationChange() {
+            const location = document.getElementById('userLocation').value;
+            const villageGroup = document.getElementById('villageGroup');
+            const transportGroup = document.getElementById('transportGroup');
+            
+            if (location === 'outside') {
+                villageGroup.style.display = 'block';
+                transportGroup.style.display = 'block';
+            } else {
+                villageGroup.style.display = 'none';
+                transportGroup.style.display = 'none';
+            }
+        }
+
+        function proceedToShops() {
+            const name = document.getElementById('userName').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            const location = document.getElementById('userLocation').value;
+            
+            if (!name || !phone || !location) {
+                alert('Please fill in all required information.');
+                return;
+            }
+            
+            if (location === 'outside') {
+                const village = document.getElementById('userVillage').value.trim();
+                const transport = document.getElementById('transportFare').value;
+                
+                if (!village || !transport) {
+                    alert('Please enter village name and transport fare.');
+                    return;
+                }
+                
+                currentUser = {
+                    name: name,
+                    phone: phone,
+                    location: location,
+                    village: village,
+                    transportFare: parseFloat(transport)
+                };
+            } else {
+                currentUser = {
+                    name: name,
+                    phone: phone,
+                    location: location
+                };
+            }
+            
+            populateShops();
+            showSection('shopsSection');
+        }
+
+        function populateShops() {
+            const shopsGrid = document.getElementById('shopsGrid');
+            shopsGrid.innerHTML = '';
+            
+            Object.keys(shops).forEach(shopName => {
+                const shopCard = document.createElement('div');
+                shopCard.className = 'shop-card';
+                shopCard.onclick = () => openShop(shopName);
+                
+                const shopType = shops[shopName].type === 'fruits_vegetables' ? 
+                    'Fruits & Vegetables' : 'Supermarket';
+                
+                shopCard.innerHTML = `
+                    <h3>${shopName}</h3>
+                    <p>${shopType}</p>
+                    <p>${shops[shopName].products.length} Products Available</p>
+                    <button class="btn">Browse Products</button>
+                `;
+                
+                shopsGrid.appendChild(shopCard);
+            });
+        }
+
+        function openShop(shopName) {
+            currentShop = shopName;
+            document.getElementById('currentShopName').textContent = shopName;
+            populateProducts();
+            showSection('shopProducts');
+        }
+
+        function populateProducts() {
+            const productsGrid = document.getElementById('productsGrid');
+            const products = shops[currentShop].products;
+            
+            productsGrid.innerHTML = '';
+            
+            products.forEach((product, index) => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.setAttribute('data-category', product.category);
+                productCard.setAttribute('data-name', product.name.toLowerCase());
+                
+                productCard.innerHTML = `
+                    <h4>${product.name}</h4>
+                    <div class="product-price">R ${product.price.toFixed(2)}</div>
+                    <div class="quantity-control">
+                        <button class="quantity-btn" onclick="changeQuantity(${index}, -1)">-</button>
+                        <input type="number" class="quantity-input" id="qty-${index}" value="1" min="1" max="99">
+                        <button class="quantity-btn" onclick="changeQuantity(${index}, 1)">+</button>
+                    </div>
+                    <button class="btn" onclick="addToCart(${index})">Add to Cart</button>
+                `;
+                
+                productsGrid.appendChild(productCard);
+            });
+        }
+
+        function changeQuantity(productIndex, change) {
+            const qtyInput = document.getElementById(`qty-${productIndex}`);
+            let currentQty = parseInt(qtyInput.value);
+            currentQty += change;
+            
+            if (currentQty < 1) currentQty = 1;
+            if (currentQty > 99) currentQty = 99;
+            
+            qtyInput.value = currentQty;
+        }
+
+        function addToCart(productIndex) {
+            const product = shops[currentShop].products[productIndex];
+            const quantity = parseInt(document.getElementById(`qty-${productIndex}`).value);
+            
+            const existingItem = cart.find(item => 
+                item.name === product.name && item.shop === currentShop
+            );
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    name: product.name,
+                    price: product.price,
+                    quantity: quantity,
+                    shop: currentShop,
+                    category: product.category
+                });
+            }
+            
+            alert(`${quantity} x ${product.name} added to cart!`);
+            document.getElementById(`qty-${productIndex}`).value = 1;
+        }
+
+        function searchProducts() {
+            const searchTerm = document.getElementById('productSearch').value.toLowerCase();
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const productName = card.getAttribute('data-name');
+                if (productName.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function filterByCategory(category) {
+            // Update active category button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const productCategory = card.getAttribute('data-category');
+                if (category === 'all' || productCategory === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function viewCart() {
+            populateCart();
+            showSection('cartSection');
+        }
+
+        function populateCart() {
+            const cartSummary = document.getElementById('cartSummary');
+            const totalSection = document.getElementById('totalSection');
+            
+            if (cart.length === 0) {
+                cartSummary.innerHTML = '<p>Your cart is empty. Continue shopping to add items!</p>';
+                totalSection.innerHTML = '';
+                return;
+            }
+            
+            let cartHTML = '<h3>Your Items</h3>';
+            let subtotal = 0;
+            
+            // Group by shop
+            const shopGroups = {};
+            cart.forEach(item => {
+                if (!shopGroups[item.shop]) {
+                    shopGroups[item.shop] = [];
+                }
+                shopGroups[item.shop].push(item);
+            });
+            
+            Object.keys(shopGroups).forEach(shop => {
+                cartHTML += `<h4 style="margin-top: 20px; color: #667eea;">${shop}</h4>`;
+                
+                shopGroups[shop].forEach((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotal += itemTotal;
+                    
+                    cartHTML += `
+                        <div class="cart-item">
+                            <div>
+                                <strong>${item.name}</strong><br>
+                                <small>R ${item.price.toFixed(2)} each</small>
+                            </div>
+                            <div>
+                                <span>Qty: ${item.quantity}</span><br>
+                                <strong>R ${itemTotal.toFixed(2)}</strong>
+                                <button class="btn btn-secondary" style="margin-left: 10px; padding: 5px 10px;" onclick="removeFromCart('${item.name}', '${item.shop}')">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+            
+            cartSummary.innerHTML = cartHTML;
+            
+            // Calculate totals
+            const shoppingFee = 35.00;
+            let deliveryFee = 13.00; // Local delivery
+            
+            if (currentUser.location === 'outside') {
+                deliveryFee = currentUser.transportFare;
+            }
+            
+            const total = subtotal + shoppingFee + deliveryFee;
+            
+            totalSection.innerHTML = `
+                <h3>Order Summary</h3>
+                <div style="display: flex; justify-content: space-between; margin: 10px 0;">
+                    <span>Subtotal:</span>
+                    <span>R ${subtotal.toFixed(2)}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin: 10px 0;">
+                    <span>Shopping Fee:</span>
+                    <span>R ${shoppingFee.toFixed(2)}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin: 10px 0;">
+                    <span>Delivery Fee${currentUser.location === 'outside' ? ' (' + currentUser.village + ')' : ' (Local)'}:</span>
+                    <span>R ${deliveryFee.toFixed(2)}</span>
+                </div>
+                <hr>
+                <div style="display: flex; justify-content: space-between; margin: 15px 0; font-size: 1.2em; font-weight: bold;">
+                    <span>Total:</span>
+                    <span>R ${total.toFixed(2)}</span>
+                </div>
+            `;
+        }
+
+        function removeFromCart(itemName, shopName) {
+            cart = cart.filter(item => !(item.name === itemName && item.shop === shopName));
+            populateCart();
+        }
+
+        function generatePDF() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Header
+            doc.setFontSize(20);
+            doc.text('Butha Buthe Shopping List', 20, 20);
+            
+            doc.setFontSize(12);
+            doc.text(`Customer: ${currentUser.name}`, 20, 35);
+            doc.text(`Phone: ${currentUser.phone}`, 20, 45);
+            doc.text(`Location: ${currentUser.location === 'local' ? 'Local (Butha Buthe)' : currentUser.village}`, 20, 55);
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, 65);
+            
+            // Items by shop
+            let yPosition = 80;
+            const shopGroups = {};
+            cart.forEach(item => {
+                if (!shopGroups[item.shop]) {
+                    shopGroups[item.shop] = [];
+                }
+                shopGroups[item.shop].push(item);
+            });
+            
+            let subtotal = 0;
+            
+            Object.keys(shopGroups).forEach(shop => {
+                doc.setFontSize(14);
+                doc.text(shop, 20, yPosition);
+                yPosition += 10;
+                
+                doc.setFontSize(10);
+                shopGroups[shop].forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotal += itemTotal;
+                    doc.text(`${item.quantity}x ${item.name} - R${item.price.toFixed(2)} each = R${itemTotal.toFixed(2)}`, 25, yPosition);
+                    yPosition += 8;
+                });
+                yPosition += 5;
+            });
+            
+            // Totals
+            const shoppingFee = 35.00;
+            let deliveryFee = 13.00;
+            if (currentUser.location === 'outside') {
+                deliveryFee = currentUser.transportFare;
+            }
+            const total = subtotal + shoppingFee + deliveryFee;
+            
+            yPosition += 10;
+            doc.setFontSize(12);
+            doc.text(`Subtotal: R${subtotal.toFixed(2)}`, 20, yPosition);
+            yPosition += 10;
+            doc.text(`Shopping Fee: R${shoppingFee.toFixed(2)}`, 20, yPosition);
+            yPosition += 10;
+            doc.text(`Delivery Fee: R${deliveryFee.toFixed(2)}`, 20, yPosition);
+            yPosition += 10;
+            doc.setFontSize(14);
+            doc.text(`TOTAL: R${total.toFixed(2)}`, 20, yPosition);
+            
+            doc.save(`Shopping_List_${currentUser.name.replace(' ', '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
+        }
+
+        function proceedToPayment() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            showSection('paymentSection');
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            
+            // Update selected payment card
+            document.querySelectorAll('.payment-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.payment-card').classList.add('selected');
+            
+            // Show payment details
+            const paymentDetails = document.getElementById('paymentDetails');
+            paymentDetails.style.display = 'block';
+            
+            const referenceInput = document.getElementById('paymentReference');
+            referenceInput.placeholder = getPaymentPlaceholder(method);
+        }
+
+        function getPaymentPlaceholder(method) {
+            switch(method) {
+                case 'mpesa':
+                    return 'Enter M-Pesa transaction code';
+                case 'ecocash':
+                    return 'Enter EcoCash reference number';
+                case 'cash':
+                    return 'Cash on Delivery - No reference needed';
+                case 'bank':
+                    return 'Enter bank transfer reference';
+                default:
+                    return 'Enter payment reference';
+            }
+        }
+
+        function completeOrder() {
+            if (!selectedPayment) {
+                alert('Please select a payment method.');
+                return;
+            }
+            
+            const reference = document.getElementById('paymentReference').value.trim();
+            if (selectedPayment !== 'cash' && !reference) {
+                alert('Please enter payment reference.');
+                return;
+            }
+            
+            // Calculate final totals
+            let subtotal = 0;
+            cart.forEach(item => {
+                subtotal += item.price * item.quantity;
+            });
+            
+            const shoppingFee = 35.00;
+            let deliveryFee = 13.00;
+            if (currentUser.location === 'outside') {
+                deliveryFee = currentUser.transportFare;
+            }
+            const total = subtotal + shoppingFee + deliveryFee;
+            
+            // Generate order confirmation
+            const orderNumber = 'BB' + Date.now().toString().slice(-8);
+            const orderDate = new Date().toLocaleDateString();
+            const estimatedDelivery = new Date(Date.now() + 24 * 60 * 60 * 1000).toLocaleDateString();
+            
+            document.getElementById('orderDetails').innerHTML = `
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h3>Order #${orderNumber}</h3>
+                    <p><strong>Date:</strong> ${orderDate}</p>
+                    <p><strong>Customer:</strong> ${currentUser.name}</p>
+                    <p><strong>Phone:</strong> ${currentUser.phone}</p>
+                    <p><strong>Delivery Address:</strong> ${currentUser.location === 'local' ? 'Local (Butha Buthe)' : currentUser.village}</p>
+                    <p><strong>Payment Method:</strong> ${getPaymentMethodName(selectedPayment)}</p>
+                    ${reference ? `<p><strong>Payment Reference:</strong> ${reference}</p>` : ''}
+                    <p><strong>Total Amount:</strong> R${total.toFixed(2)}</p>
+                    <p><strong>Estimated Delivery:</strong> ${estimatedDelivery}</p>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #e8f5e8; border-radius: 8px;">
+                        <h4>📋 What happens next?</h4>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Our team will confirm your order within 2 hours</li>
+                            <li>We'll contact you via phone to arrange delivery time</li>
+                            <li>Your items will be collected from each shop</li>
+                            <li>Delivery will be made to your specified location</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                        <p><strong>📞 Contact us:</strong> For any queries about your order, please call us or reference order #${orderNumber}</p>
+                    </div>
+                </div>
+            `;
+            
+            showSection('confirmationSection');
+        }
+
+        function getPaymentMethodName(method) {
+            const methods = {
+                'mpesa': 'M-Pesa Mobile Money',
+                'ecocash': 'EcoCash',
+                'cash': 'Cash on Delivery',
+                'bank': 'Bank Transfer'
+            };
+            return methods[method] || method;
+        }
+
+        function startOver() {
+            // Reset all data
+            currentUser = {};
+            currentShop = '';
+            cart = [];
+            selectedPayment = '';
+            
+            // Reset forms
+            document.getElementById('userName').value = '';
+            document.getElementById('userPhone').value = '';
+            document.getElementById('userLocation').value = '';
+            document.getElementById('userVillage').value = '';
+            document.getElementById('transportFare').value = '';
+            document.getElementById('paymentReference').value = '';
+            
+            // Hide conditional fields
+            document.getElementById('villageGroup').style.display = 'none';
+            document.getElementById('transportGroup').style.display = 'none';
+            document.getElementById('paymentDetails').style.display = 'none';
+            
+            // Reset payment selection
+            document.querySelectorAll('.payment-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Go back to user info
+            showSection('userInfo');
+        }
+
+        // Navigation functions
+        function showUserInfo() {
+            showSection('userInfo');
+        }
+
+        function showShops() {
+            showSection('shopsSection');
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection('userInfo');
+        });
+    </script>
+</body>
+</html>
